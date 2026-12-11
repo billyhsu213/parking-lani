@@ -292,74 +292,101 @@
             }
         }
 
-        function recordLocationAndTimer() {
-            requestNotificationPermission();
-            const statusBox = document.getElementById('status-box');
-            const resultBox = document.getElementById('result-box');
-            const coordsText = document.getElementById('coords-text');
-            const timerDisplay = document.getElementById('timer-display');
-            const mapLink = document.getElementById('map-link');
-            const minutesInput = parseInt(document.getElementById('minutes-input').value) || 60;
-            const advanceMinutes = parseInt(document.getElementById('advance-select').value);
-            const t = translations[currentLang];
+       const STORAGE_KEY = 'parking_lani_active_timer';
 
-            if (!navigator.geolocation) {
-                statusBox.innerHTML = `<p style='color: #d9534f;'>${t.geoNotSupported}</p>`;
-                return;
+function saveTimerState(lat, lon, minutesInput, advanceMinutes) {
+    const endTime = Date.now() + minutesInput * 60 * 1000;
+    const state = {
+        lat: lat,
+        lon: lon,
+        minutesInput: minutesInput,
+        advanceMinutes: advanceMinutes,
+        endTime: endTime
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function clearTimerState() {
+    localStorage.removeItem(STORAGE_KEY);
+}
+
+function startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay) {
+    const t = translations[currentLang];
+    let advanceSeconds = advanceMinutes * 60;
+    let hasNotifiedAdvance = false;
+    let hasNotifiedEnd = false;
+
+    clearInterval(countdownInterval);
+    updateTimerText(totalSeconds, timerDisplay);
+
+    countdownInterval = setInterval(() => {
+        totalSeconds--;
+        if (advanceMinutes > 0 && !hasNotifiedAdvance && totalSeconds === advanceSeconds) {
+            hasNotifiedAdvance = true;
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification(t.notifTitle, { body: t.advanceNotice(advanceMinutes), icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
             }
-            statusBox.innerHTML = `<p style='color: #f0ad4e;'>${t.gettingGPS}</p>`;
-
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    lastLat = position.coords.latitude.toFixed(6);
-                    lastLon = position.coords.longitude.toFixed(6);
-                    statusBox.innerHTML = "";
-                    resultBox.style.display = 'block';
-                    coordsText.innerText = t.latLon(lastLat, lastLon);
-                    mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
-
-                    const targetMinutes = minutesInput - advanceMinutes;
-
-                    if (targetMinutes > 0 && typeof Android !== "undefined") {
-                        Android.startTimer(targetMinutes);
-                    }
-                    
-                    clearInterval(countdownInterval);
-                    let totalSeconds = minutesInput * 60;
-                    let advanceSeconds = advanceMinutes * 60;
-                    let hasNotifiedAdvance = false;
-                    let hasNotifiedEnd = false;
-                    updateTimerText(totalSeconds, timerDisplay);
-                    countdownInterval = setInterval(() => {
-                        totalSeconds--;
-                        if (advanceMinutes > 0 && !hasNotifiedAdvance && totalSeconds === advanceSeconds) {
-                            hasNotifiedAdvance = true;
-                            if ("Notification" in window && Notification.permission === "granted") {
-                                new Notification(t.notifTitle, { body: t.advanceNotice(advanceMinutes), icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
-                            }
-                        }
-                        if (totalSeconds <= 0) {
-                            clearInterval(countdownInterval);
-                            timerDisplay.innerText = t.timeUp;
-                            timerDisplay.style.color = "#d9534f";
-                            if (advanceMinutes !== -1 && !hasNotifiedEnd) {
-                                hasNotifiedEnd = true;
-                                if ("Notification" in window && Notification.permission === "granted") {
-                                    new Notification(t.notifTitle, { body: t.timeUp, icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
-                                }
-                            }
-                            return;
-                        }
-                        updateTimerText(totalSeconds, timerDisplay);
-                    }, 1000);
-                },
-                (error) => {
-                    statusBox.innerHTML = `<p style='color: #d9534f;'>Error: ${error.message}</p>`;
-                },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-            );
         }
+        if (totalSeconds <= 0) {
+            clearInterval(countdownInterval);
+            clearTimerState();
+            timerDisplay.innerText = t.timeUp;
+            timerDisplay.style.color = "#d9534f";
+            if (advanceMinutes !== -1 && !hasNotifiedEnd) {
+                hasNotifiedEnd = true;
+                if ("Notification" in window && Notification.permission === "granted") {
+                    new Notification(t.notifTitle, { body: t.timeUp, icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
+                }
+            }
+            return;
+        }
+        updateTimerText(totalSeconds, timerDisplay);
+    }, 1000);
+}
 
+function recordLocationAndTimer() {
+    requestNotificationPermission();
+    const statusBox = document.getElementById('status-box');
+    const resultBox = document.getElementById('result-box');
+    const coordsText = document.getElementById('coords-text');
+    const timerDisplay = document.getElementById('timer-display');
+    const mapLink = document.getElementById('map-link');
+    const minutesInput = parseInt(document.getElementById('minutes-input').value) || 60;
+    const advanceMinutes = parseInt(document.getElementById('advance-select').value);
+    const t = translations[currentLang];
+
+    if (!navigator.geolocation) {
+        statusBox.innerHTML = `<p style='color: #d9534f;'>${t.geoNotSupported}</p>`;
+        return;
+    }
+    statusBox.innerHTML = `<p style='color: #f0ad4e;'>${t.gettingGPS}</p>`;
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            lastLat = position.coords.latitude.toFixed(6);
+            lastLon = position.coords.longitude.toFixed(6);
+            statusBox.innerHTML = "";
+            resultBox.style.display = 'block';
+            coordsText.innerText = t.latLon(lastLat, lastLon);
+            mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
+
+            saveTimerState(lastLat, lastLon, minutesInput, advanceMinutes);
+
+            const targetMinutes = minutesInput - advanceMinutes;
+
+            if (targetMinutes > 0 && typeof Android !== "undefined") {
+                Android.startTimer(targetMinutes);
+            }
+
+            const totalSeconds = minutesInput * 60;
+            startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay);
+        },
+        (error) => {
+            statusBox.innerHTML = `<p style='color: #d9534f;'>Error: ${error.message}</p>`;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
         function updateTimerText(totalSeconds, element) {
             const t = translations[currentLang];
             const m = Math.floor(totalSeconds / 60);
