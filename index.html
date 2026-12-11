@@ -100,10 +100,25 @@
         
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
 
-        <div class="input-group">
-            <label id="label-minutes" style="font-weight: bold; font-size: 14px;">⏱️ 泊幾耐（總分鐘）：</label>
-            <input type="number" id="minutes-input" value="60" placeholder="60">
-        </div>
+        <div class="duration-section">
+    <label>泊幾耐：</label>
+    <!-- 隱藏嘅 input，用來存儲目前揀咗幾多分鐘（預設 60 分鐘），方便原本嘅 JS 讀取 -->
+    <input type="hidden" id="minutes-input" value="60">
+    
+    <div class="duration-grid">
+        <!-- 第一行：4 個 -->
+        <button type="button" class="dur-btn" data-mins="15" onclick="selectDuration(this)">15分鐘</button>
+        <button type="button" class="dur-btn" data-mins="30" onclick="selectDuration(this)">30分鐘</button>
+        <button type="button" class="dur-btn" data-mins="45" onclick="selectDuration(this)">45分鐘</button>
+        <button type="button" class="dur-btn active" data-mins="60" onclick="selectDuration(this)">1小時</button>
+        
+        <!-- 第二行：4 個 -->
+        <button type="button" class="dur-btn" data-mins="90" onclick="selectDuration(this)">1.5小時</button>
+        <button type="button" class="dur-btn" data-mins="120" onclick="selectDuration(this)">2小時</button>
+        <button type="button" class="dur-btn" data-mins="150" onclick="selectDuration(this)">2.5小時</button>
+        <button type="button" class="dur-btn" data-mins="180" onclick="selectDuration(this)">3小時</button>
+    </div>
+</div>
 
         <div class="input-group">
             <label id="label-advance" style="font-weight: bold; font-size: 14px;">🔔 幾多分鐘前提醒我：</label>
