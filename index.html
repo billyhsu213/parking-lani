@@ -406,6 +406,40 @@ function recordLocationAndTimer() {
                 .then(() => console.log('Service Worker Registered'));
         }
         updateTexts();
+        function restoreActiveTimer() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+
+    try {
+        const state = JSON.parse(raw);
+        const remainingSeconds = Math.floor((state.endTime - Date.now()) / 1000);
+
+        if (remainingSeconds <= 0) {
+            clearTimerState();
+            return;
+        }
+
+        const t = translations[currentLang];
+        const resultBox = document.getElementById('result-box');
+        const coordsText = document.getElementById('coords-text');
+        const timerDisplay = document.getElementById('timer-display');
+        const mapLink = document.getElementById('map-link');
+
+        lastLat = state.lat;
+        lastLon = state.lon;
+
+        resultBox.style.display = 'block';
+        coordsText.innerText = t.latLon(lastLat, lastLon);
+        mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
+
+        startCountdownLoop(remainingSeconds, state.advanceMinutes, timerDisplay);
+    } catch (e) {
+        clearTimerState();
+    }
+}
+
+updateTexts();
+restoreActiveTimer();
     </script>
 </body>
 </html>
