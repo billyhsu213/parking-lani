@@ -86,17 +86,20 @@
             text-align: left;
             display: none;
         }
-        .duration-section {
+        .duration-section,
+        .selectFloor-section {
             text-align: left;
         }
-        .duration-grid {
+        .duration-grid,
+        .selectFloor-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
             margin-top: 8px;
             margin-bottom: 16px;
         }
-        .dur-btn {
+        .dur-btn,
+        .floor-btn {
             padding: 12px 4px;
             font-size: 14px;
             font-weight: bold;
@@ -107,7 +110,8 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        .dur-btn.active {
+        .dur-btn.active,
+        .floor-btn.active {
             background-color: #007bff;
             color: #ffffff;
             border-color: #007bff;
@@ -144,7 +148,7 @@
         </div>
 
         <div class="selectFloor-section">
-            <label style="font-weight: bold; font-size: 14px;">🏢 呢度係幾多樓：</label>
+            <label id="label-floor" style="font-weight: bold; font-size: 14px;">🏢 呢度係幾多樓：</label>
             <input type="hidden" id="floor-input" value="">
 
             <div class="selectFloor-grid">
@@ -177,6 +181,7 @@
 
         <div id="result-box" class="result-box">
             <h3 id="result-success-title" style="margin: 0 0 10px 0; color: #2e7d32;">✅ 成功記低車位！</h3>
+            <p id="floor-text" style="margin: 5px 0; font-size: 14px; font-weight: bold; color: #333; display: none;"></p>
             <p id="coords-text" style="margin: 5px 0; font-size: 13px; color: #555;"></p>
             <div id="timer-display" style="margin: 10px 0; color: #d9534f; font-size: 20px; font-weight: bold;"></div>
             <a id="map-link" href="#" target="_blank" style="display:block; margin-top:10px; color:#0275d8; font-weight: bold;">📍 喺 Google Maps 打開返去車位</a>
@@ -201,6 +206,8 @@
                     150: "2.5小時",
                     180: "3小時"
                 },
+                labelFloor: "🏢 呢度係幾多樓：",
+                floorSaved: (f) => `🏢 樓層：${f}`,
                 labelAdvance: "🔔 幾多分鐘前提醒我：",
                 opt0: "夠鐘正點提醒",
                 opt5: "5 分鐘前",
@@ -235,6 +242,8 @@
                     150: "2.5h",
                     180: "3h"
                 },
+                labelFloor: "🏢 Parking Floor:",
+                floorSaved: (f) => `🏢 Floor: ${f}`,
                 labelAdvance: "🔔 Remind me in advance:",
                 opt0: "On time",
                 opt5: "5 mins before",
@@ -259,12 +268,27 @@
         let countdownInterval;
         let lastLat = null;
         let lastLon = null;
+        let lastFloor = "";
+
+        function renderFloorText(floor) {
+            const floorTextEl = document.getElementById('floor-text');
+            if (floor) {
+                floorTextEl.innerText = translations[currentLang].floorSaved(floor);
+                floorTextEl.style.display = 'block';
+            } else {
+                floorTextEl.innerText = "";
+                floorTextEl.style.display = 'none';
+            }
+        }
 
         function toggleLanguage() {
             currentLang = currentLang === 'zh' ? 'en' : 'zh';
             localStorage.setItem('parking_lani_lang', currentLang);
 
             updateTexts();
+            if (lastFloor) {
+                renderFloorText(lastFloor);
+            }
             if (lastLat && lastLon) {
                 document.getElementById('coords-text').innerText = translations[currentLang].latLon(lastLat, lastLon);
                 document.getElementById('map-link').innerText = translations[currentLang].mapText;
@@ -282,6 +306,7 @@
             document.getElementById('app-title').innerText = t.appTitle;
             document.getElementById('app-desc').innerText = t.appDesc;
             document.getElementById('label-minutes').innerText = t.labelMinutes;
+            document.getElementById('label-floor').innerText = t.labelFloor;
             document.getElementById('label-advance').innerText = t.labelAdvance;
 
             document.querySelectorAll('.dur-btn').forEach(btn => {
@@ -311,99 +336,105 @@
 
         const STORAGE_KEY = 'parking_lani_active_timer';
 
-function saveTimerState(lat, lon, minutesInput, advanceMinutes) {
-    const endTime = Date.now() + minutesInput * 60 * 1000;
-    const state = {
-        lat: lat,
-        lon: lon,
-        minutesInput: minutesInput,
-        advanceMinutes: advanceMinutes,
-        endTime: endTime
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function clearTimerState() {
-    localStorage.removeItem(STORAGE_KEY);
-}
-
-function startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay) {
-    const t = translations[currentLang];
-    let advanceSeconds = advanceMinutes * 60;
-    let hasNotifiedAdvance = false;
-    let hasNotifiedEnd = false;
-
-    clearInterval(countdownInterval);
-    updateTimerText(totalSeconds, timerDisplay);
-
-    countdownInterval = setInterval(() => {
-        totalSeconds--;
-        if (advanceMinutes > 0 && !hasNotifiedAdvance && totalSeconds === advanceSeconds) {
-            hasNotifiedAdvance = true;
-            if ("Notification" in window && Notification.permission === "granted") {
-                new Notification(t.notifTitle, { body: t.advanceNotice(advanceMinutes), icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
-            }
+        function saveTimerState(lat, lon, floor, minutesInput, advanceMinutes) {
+            const endTime = Date.now() + minutesInput * 60 * 1000;
+            const state = {
+                lat: lat,
+                lon: lon,
+                floor: floor || "",
+                minutesInput: minutesInput,
+                advanceMinutes: advanceMinutes,
+                endTime: endTime
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
-        if (totalSeconds <= 0) {
+
+        function clearTimerState() {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        function startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay) {
+            const t = translations[currentLang];
+            let advanceSeconds = advanceMinutes * 60;
+            let hasNotifiedAdvance = false;
+            let hasNotifiedEnd = false;
+
             clearInterval(countdownInterval);
-            clearTimerState();
-            timerDisplay.innerText = t.timeUp;
-            timerDisplay.style.color = "#d9534f";
-            if (advanceMinutes !== -1 && !hasNotifiedEnd) {
-                hasNotifiedEnd = true;
-                if ("Notification" in window && Notification.permission === "granted") {
-                    new Notification(t.notifTitle, { body: t.timeUp, icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
+            updateTimerText(totalSeconds, timerDisplay);
+
+            countdownInterval = setInterval(() => {
+                totalSeconds--;
+                if (advanceMinutes > 0 && !hasNotifiedAdvance && totalSeconds === advanceSeconds) {
+                    hasNotifiedAdvance = true;
+                    if ("Notification" in window && Notification.permission === "granted") {
+                        new Notification(t.notifTitle, { body: t.advanceNotice(advanceMinutes), icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
+                    }
                 }
-            }
-            return;
+                if (totalSeconds <= 0) {
+                    clearInterval(countdownInterval);
+                    clearTimerState();
+                    timerDisplay.innerText = t.timeUp;
+                    timerDisplay.style.color = "#d9534f";
+                    if (advanceMinutes !== -1 && !hasNotifiedEnd) {
+                        hasNotifiedEnd = true;
+                        if ("Notification" in window && Notification.permission === "granted") {
+                            new Notification(t.notifTitle, { body: t.timeUp, icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
+                        }
+                    }
+                    return;
+                }
+                updateTimerText(totalSeconds, timerDisplay);
+            }, 1000);
         }
-        updateTimerText(totalSeconds, timerDisplay);
-    }, 1000);
-}
 
-function recordLocationAndTimer() {
-    requestNotificationPermission();
-    const statusBox = document.getElementById('status-box');
-    const resultBox = document.getElementById('result-box');
-    const coordsText = document.getElementById('coords-text');
-    const timerDisplay = document.getElementById('timer-display');
-    const mapLink = document.getElementById('map-link');
-    const minutesInput = parseInt(document.getElementById('minutes-input').value) || 60;
-    const advanceMinutes = parseInt(document.getElementById('advance-select').value);
-    const t = translations[currentLang];
+        function recordLocationAndTimer() {
+            requestNotificationPermission();
+            const statusBox = document.getElementById('status-box');
+            const resultBox = document.getElementById('result-box');
+            const coordsText = document.getElementById('coords-text');
+            const timerDisplay = document.getElementById('timer-display');
+            const mapLink = document.getElementById('map-link');
+            const minutesInput = parseInt(document.getElementById('minutes-input').value) || 60;
+            const floorInput = document.getElementById('floor-input').value || "";
+            const advanceMinutes = parseInt(document.getElementById('advance-select').value);
+            const t = translations[currentLang];
 
-    if (!navigator.geolocation) {
-        statusBox.innerHTML = `<p style='color: #d9534f;'>${t.geoNotSupported}</p>`;
-        return;
-    }
-    statusBox.innerHTML = `<p style='color: #f0ad4e;'>${t.gettingGPS}</p>`;
-
-    navigator.geolocation.getCurrentPosition(
-        (position) => {
-            lastLat = position.coords.latitude.toFixed(6);
-            lastLon = position.coords.longitude.toFixed(6);
-            statusBox.innerHTML = "";
-            resultBox.style.display = 'block';
-            coordsText.innerText = t.latLon(lastLat, lastLon);
-            mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
-
-            saveTimerState(lastLat, lastLon, minutesInput, advanceMinutes);
-
-            const targetMinutes = minutesInput - advanceMinutes;
-
-            if (targetMinutes > 0 && typeof Android !== "undefined") {
-                Android.startTimer(targetMinutes);
+            if (!navigator.geolocation) {
+                statusBox.innerHTML = `<p style='color: #d9534f;'>${t.geoNotSupported}</p>`;
+                return;
             }
+            statusBox.innerHTML = `<p style='color: #f0ad4e;'>${t.gettingGPS}</p>`;
 
-            const totalSeconds = minutesInput * 60;
-            startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay);
-        },
-        (error) => {
-            statusBox.innerHTML = `<p style='color: #d9534f;'>Error: ${error.message}</p>`;
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
-}
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    lastLat = position.coords.latitude.toFixed(6);
+                    lastLon = position.coords.longitude.toFixed(6);
+                    lastFloor = floorInput;
+
+                    statusBox.innerHTML = "";
+                    resultBox.style.display = 'block';
+                    renderFloorText(lastFloor);
+                    coordsText.innerText = t.latLon(lastLat, lastLon);
+                    mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
+
+                    saveTimerState(lastLat, lastLon, lastFloor, minutesInput, advanceMinutes);
+
+                    const targetMinutes = minutesInput - advanceMinutes;
+
+                    if (targetMinutes > 0 && typeof Android !== "undefined") {
+                        Android.startTimer(targetMinutes);
+                    }
+
+                    const totalSeconds = minutesInput * 60;
+                    startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay);
+                },
+                (error) => {
+                    statusBox.innerHTML = `<p style='color: #d9534f;'>Error: ${error.message}</p>`;
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
         function updateTimerText(totalSeconds, element) {
             const t = translations[currentLang];
             const m = Math.floor(totalSeconds / 60);
@@ -419,50 +450,60 @@ function recordLocationAndTimer() {
         }
 
         function selectFloor(btn) {
+            const floorInputEl = document.getElementById('floor-input');
+            const alreadyActive = btn.classList.contains('active');
+
             document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById('floor-input').value = btn.dataset.floor;
-}
+
+            if (alreadyActive) {
+                floorInputEl.value = "";
+            } else {
+                btn.classList.add('active');
+                floorInputEl.value = btn.dataset.floor;
+            }
+        }
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js')
                 .then(() => console.log('Service Worker Registered'));
         }
-        updateTexts();
+
         function restoreActiveTimer() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
 
-    try {
-        const state = JSON.parse(raw);
-        const remainingSeconds = Math.floor((state.endTime - Date.now()) / 1000);
+            try {
+                const state = JSON.parse(raw);
+                const remainingSeconds = Math.floor((state.endTime - Date.now()) / 1000);
 
-        if (remainingSeconds <= 0) {
-            clearTimerState();
-            return;
+                if (remainingSeconds <= 0) {
+                    clearTimerState();
+                    return;
+                }
+
+                const t = translations[currentLang];
+                const resultBox = document.getElementById('result-box');
+                const coordsText = document.getElementById('coords-text');
+                const timerDisplay = document.getElementById('timer-display');
+                const mapLink = document.getElementById('map-link');
+
+                lastLat = state.lat;
+                lastLon = state.lon;
+                lastFloor = state.floor || "";
+
+                resultBox.style.display = 'block';
+                renderFloorText(lastFloor);
+                coordsText.innerText = t.latLon(lastLat, lastLon);
+                mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
+
+                startCountdownLoop(remainingSeconds, state.advanceMinutes, timerDisplay);
+            } catch (e) {
+                clearTimerState();
+            }
         }
 
-        const t = translations[currentLang];
-        const resultBox = document.getElementById('result-box');
-        const coordsText = document.getElementById('coords-text');
-        const timerDisplay = document.getElementById('timer-display');
-        const mapLink = document.getElementById('map-link');
-
-        lastLat = state.lat;
-        lastLon = state.lon;
-
-        resultBox.style.display = 'block';
-        coordsText.innerText = t.latLon(lastLat, lastLon);
-        mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
-
-        startCountdownLoop(remainingSeconds, state.advanceMinutes, timerDisplay);
-    } catch (e) {
-        clearTimerState();
-    }
-}
-
-updateTexts();
-restoreActiveTimer();
+        updateTexts();
+        restoreActiveTimer();
     </script>
 </body>
 </html>
