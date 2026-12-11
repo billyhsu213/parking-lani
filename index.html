@@ -144,24 +144,21 @@
         </div>
 
         <div class="selectFloor">
-    <label style="font-weight: bold; font-size: 14px;">
-        🏢 呢度係幾多樓：
-    </label>
+            <label style="font-weight: bold; font-size: 14px;">🏢 呢度係幾多樓：</label>
+            <input type="hidden" id="floor-input" value="">
 
-    <input type="hidden" id="floor-input" value="">
+            <div class="selectFloor-grid">
+                <button type="button" class="floor-btn" data-floor="B1" onclick="selectFloor(this)">B1</button>
+                <button type="button" class="floor-btn" data-floor="B2" onclick="selectFloor(this)">B2</button>
+                <button type="button" class="floor-btn" data-floor="B3" onclick="selectFloor(this)">B3</button>
+                <button type="button" class="floor-btn" data-floor="B4" onclick="selectFloor(this)">B4</button>
 
-    <div class="selectFloor-grid">
-        <button type="button" class="dur-btn floor-btn" data-floor="B1" onclick="selectFloor(this)">B1</button>
-        <button type="button" class="dur-btn floor-btn" data-floor="B2" onclick="selectFloor(this)">B2</button>
-        <button type="button" class="dur-btn floor-btn" data-floor="B3" onclick="selectFloor(this)">B3</button>
-        <button type="button" class="dur-btn floor-btn" data-floor="B4" onclick="selectFloor(this)">B4</button>
-
-        <button type="button" class="dur-btn floor-btn" data-floor="L1" onclick="selectFloor(this)">L1</button>
-        <button type="button" class="dur-btn floor-btn" data-floor="L2" onclick="selectFloor(this)">L2</button>
-        <button type="button" class="dur-btn floor-btn" data-floor="L3" onclick="selectFloor(this)">L3</button>
-        <button type="button" class="dur-btn floor-btn" data-floor="L4" onclick="selectFloor(this)">L4</button>
-    </div>
-</div>
+                <button type="button" class="floor-btn" data-floor="L1" onclick="selectFloor(this)">L1</button>
+                <button type="button" class="floor-btn" data-floor="L2" onclick="selectFloor(this)">L2</button>
+                <button type="button" class="floor-btn" data-floor="L3" onclick="selectFloor(this)">L3</button>
+                <button type="button" class="floor-btn" data-floor="L4" onclick="selectFloor(this)">L4</button>
+            </div>
+        </div>
 
         <div class="input-group">
             <label id="label-advance" style="font-weight: bold; font-size: 14px;">🔔 幾多分鐘前提醒我：</label>
