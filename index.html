@@ -86,6 +86,32 @@
             text-align: left;
             display: none;
         }
+        .duration-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 強制每行 4 個等寬按鈕 */
+    gap: 8px; /* 按鈕之間嘅間距 */
+    margin-top: 8px;
+    margin-bottom: 16px;
+}
+
+.dur-btn {
+    padding: 12px 4px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+/* 選中時嘅高亮樣式 */
+.dur-btn.active {
+    background-color: #007bff; /* 藍色底，你可以改做你網頁嘅主色調 */
+    color: #ffffff;
+    border-color: #007bff;
+}
     </style>
 </head>
 <body>
