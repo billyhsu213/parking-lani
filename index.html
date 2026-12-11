@@ -350,6 +350,17 @@
             .then(() => console.log('Service Worker Registered'));
     }
     updateTexts();
+    function selectDuration(btn) {
+    // 1. 移除所有按鈕嘅選中狀態
+    document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+    
+    // 2. 將當前撳中嘅按鈕設為選中狀態
+    btn.classList.add('active');
+    
+    // 3. 更新隱藏 input 嘅分鐘數，你原本嘅 recordLocationAndTimer() 完全唔使改！
+    const mins = btn.getAttribute('data-mins');
+    document.getElementById('minutes-input').value = mins;
+}
 </script>
 </body>
 </html>
