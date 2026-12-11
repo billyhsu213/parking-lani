@@ -291,59 +291,6 @@
                 Notification.requestPermission();
             }
         }
-
-       const STORAGE_KEY = 'parking_lani_active_timer';
-
-function saveTimerState(lat, lon, minutesInput, advanceMinutes) {
-    const endTime = Date.now() + minutesInput * 60 * 1000;
-    const state = {
-        lat: lat,
-        lon: lon,
-        minutesInput: minutesInput,
-        advanceMinutes: advanceMinutes,
-        endTime: endTime
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function clearTimerState() {
-    localStorage.removeItem(STORAGE_KEY);
-}
-
-function startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay) {
-    const t = translations[currentLang];
-    let advanceSeconds = advanceMinutes * 60;
-    let hasNotifiedAdvance = false;
-    let hasNotifiedEnd = false;
-
-    clearInterval(countdownInterval);
-    updateTimerText(totalSeconds, timerDisplay);
-
-    countdownInterval = setInterval(() => {
-        totalSeconds--;
-        if (advanceMinutes > 0 && !hasNotifiedAdvance && totalSeconds === advanceSeconds) {
-            hasNotifiedAdvance = true;
-            if ("Notification" in window && Notification.permission === "granted") {
-                new Notification(t.notifTitle, { body: t.advanceNotice(advanceMinutes), icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
-            }
-        }
-        if (totalSeconds <= 0) {
-            clearInterval(countdownInterval);
-            clearTimerState();
-            timerDisplay.innerText = t.timeUp;
-            timerDisplay.style.color = "#d9534f";
-            if (advanceMinutes !== -1 && !hasNotifiedEnd) {
-                hasNotifiedEnd = true;
-                if ("Notification" in window && Notification.permission === "granted") {
-                    new Notification(t.notifTitle, { body: t.timeUp, icon: "https://cdn-icons-png.flaticon.com/512/3202/3202926.png" });
-                }
-            }
-            return;
-        }
-        updateTimerText(totalSeconds, timerDisplay);
-    }, 1000);
-}
-
 function recordLocationAndTimer() {
     requestNotificationPermission();
     const statusBox = document.getElementById('status-box');
@@ -406,40 +353,7 @@ function recordLocationAndTimer() {
                 .then(() => console.log('Service Worker Registered'));
         }
         updateTexts();
-        function restoreActiveTimer() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
 
-    try {
-        const state = JSON.parse(raw);
-        const remainingSeconds = Math.floor((state.endTime - Date.now()) / 1000);
-
-        if (remainingSeconds <= 0) {
-            clearTimerState();
-            return;
-        }
-
-        const t = translations[currentLang];
-        const resultBox = document.getElementById('result-box');
-        const coordsText = document.getElementById('coords-text');
-        const timerDisplay = document.getElementById('timer-display');
-        const mapLink = document.getElementById('map-link');
-
-        lastLat = state.lat;
-        lastLon = state.lon;
-
-        resultBox.style.display = 'block';
-        coordsText.innerText = t.latLon(lastLat, lastLon);
-        mapLink.href = `https://maps.google.com/?q=${lastLat},${lastLon}`;
-
-        startCountdownLoop(remainingSeconds, state.advanceMinutes, timerDisplay);
-    } catch (e) {
-        clearTimerState();
-    }
-}
-
-updateTexts();
-restoreActiveTimer();
     </script>
 </body>
 </html>
