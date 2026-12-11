@@ -86,32 +86,32 @@
             text-align: left;
             display: none;
         }
+        .duration-section {
+            text-align: left;
+        }
         .duration-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 強制每行 4 個等寬按鈕 */
-    gap: 8px; /* 按鈕之間嘅間距 */
-    margin-top: 8px;
-    margin-bottom: 16px;
-}
-
-.dur-btn {
-    padding: 12px 4px;
-    font-size: 14px;
-    font-weight: bold;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background-color: #f8f9fa;
-    color: #333;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-/* 選中時嘅高亮樣式 */
-.dur-btn.active {
-    background-color: #007bff; /* 藍色底，你可以改做你網頁嘅主色調 */
-    color: #ffffff;
-    border-color: #007bff;
-}
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+        .dur-btn {
+            padding: 12px 4px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .dur-btn.active {
+            background-color: #007bff;
+            color: #ffffff;
+            border-color: #007bff;
+        }
     </style>
 </head>
 <body>
@@ -127,24 +127,21 @@
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
 
         <div class="duration-section">
-    <label>泊幾耐：</label>
-    <!-- 隱藏嘅 input，用來存儲目前揀咗幾多分鐘（預設 60 分鐘），方便原本嘅 JS 讀取 -->
-    <input type="hidden" id="minutes-input" value="60">
-    
-    <div class="duration-grid">
-        <!-- 第一行：4 個 -->
-        <button type="button" class="dur-btn" data-mins="15" onclick="selectDuration(this)">15分鐘</button>
-        <button type="button" class="dur-btn" data-mins="30" onclick="selectDuration(this)">30分鐘</button>
-        <button type="button" class="dur-btn" data-mins="45" onclick="selectDuration(this)">45分鐘</button>
-        <button type="button" class="dur-btn active" data-mins="60" onclick="selectDuration(this)">1小時</button>
-        
-        <!-- 第二行：4 個 -->
-        <button type="button" class="dur-btn" data-mins="90" onclick="selectDuration(this)">1.5小時</button>
-        <button type="button" class="dur-btn" data-mins="120" onclick="selectDuration(this)">2小時</button>
-        <button type="button" class="dur-btn" data-mins="150" onclick="selectDuration(this)">2.5小時</button>
-        <button type="button" class="dur-btn" data-mins="180" onclick="selectDuration(this)">3小時</button>
-    </div>
-</div>
+            <label id="label-minutes" style="font-weight: bold; font-size: 14px;">⏱️ 泊幾耐：</label>
+            <input type="hidden" id="minutes-input" value="60">
+            
+            <div class="duration-grid">
+                <button type="button" class="dur-btn" data-mins="15" onclick="selectDuration(this)"></button>
+                <button type="button" class="dur-btn" data-mins="30" onclick="selectDuration(this)"></button>
+                <button type="button" class="dur-btn" data-mins="45" onclick="selectDuration(this)"></button>
+                <button type="button" class="dur-btn active" data-mins="60" onclick="selectDuration(this)"></button>
+                
+                <button type="button" class="dur-btn" data-mins="90" onclick="selectDuration(this)"></button>
+                <button type="button" class="dur-btn" data-mins="120" onclick="selectDuration(this)"></button>
+                <button type="button" class="dur-btn" data-mins="150" onclick="selectDuration(this)"></button>
+                <button type="button" class="dur-btn" data-mins="180" onclick="selectDuration(this)"></button>
+            </div>
+        </div>
 
         <div class="input-group">
             <label id="label-advance" style="font-weight: bold; font-size: 14px;">🔔 幾多分鐘前提醒我：</label>
@@ -176,7 +173,17 @@
                 langBtn: "English",
                 appTitle: "🚗 泊車啦你",
                 appDesc: "全球 GPS 泊車與計時小幫手",
-                labelMinutes: "⏱️ 泊幾耐（總分鐘）：",
+                labelMinutes: "⏱️ 泊幾耐：",
+                durLabels: {
+                    15: "15分鐘",
+                    30: "30分鐘",
+                    45: "45分鐘",
+                    60: "1小時",
+                    90: "1.5小時",
+                    120: "2小時",
+                    150: "2.5小時",
+                    180: "3小時"
+                },
                 labelAdvance: "🔔 幾多分鐘前提醒我：",
                 opt0: "夠鐘正點提醒",
                 opt5: "5 分鐘前",
@@ -200,7 +207,17 @@
                 langBtn: "繁體中文",
                 appTitle: "🚗 Parking Lani",
                 appDesc: "Global GPS Parking & Timer Assistant",
-                labelMinutes: "⏱️ Duration (Total Minutes):",
+                labelMinutes: "⏱️ Duration:",
+                durLabels: {
+                    15: "15m",
+                    30: "30m",
+                    45: "45m",
+                    60: "1h",
+                    90: "1.5h",
+                    120: "2h",
+                    150: "2.5h",
+                    180: "3h"
+                },
                 labelAdvance: "🔔 Remind me in advance:",
                 opt0: "On time",
                 opt5: "5 mins before",
@@ -221,7 +238,6 @@
             }
         };
 
-        // 🌟 改變：從 localStorage 讀取上次儲存嘅語言，如果冇就預設做 'zh'
         let currentLang = localStorage.getItem('parking_lani_lang') || 'zh';
         let countdownInterval;
         let lastLat = null;
@@ -229,8 +245,6 @@
 
         function toggleLanguage() {
             currentLang = currentLang === 'zh' ? 'en' : 'zh';
-            
-            // 🌟 改變：當用戶手動切換語言時，即刻儲存落 localStorage
             localStorage.setItem('parking_lani_lang', currentLang);
 
             updateTexts();
@@ -252,6 +266,13 @@
             document.getElementById('app-desc').innerText = t.appDesc;
             document.getElementById('label-minutes').innerText = t.labelMinutes;
             document.getElementById('label-advance').innerText = t.labelAdvance;
+
+            document.querySelectorAll('.dur-btn').forEach(btn => {
+                const mins = btn.getAttribute('data-mins');
+                if (t.durLabels[mins]) {
+                    btn.innerText = t.durLabels[mins];
+                }
+            });
             
             const select = document.getElementById('advance-select');
             select.options[0].text = t.opt0;
@@ -332,7 +353,9 @@
                         updateTimerText(totalSeconds, timerDisplay);
                     }, 1000);
                 },
-                (error) => { statusBox.innerHTML = `<p style='color: #d9534f;'>Error: ${error.message}`, statusBox; },
+                (error) => {
+                    statusBox.innerHTML = `<p style='color: #d9534f;'>Error: ${error.message}</p>`;
+                },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         }
@@ -343,24 +366,19 @@
             const s = totalSeconds % 60;
             element.innerText = `${t.timerPrefix}${t.timeUnit(m, s)}`;
         }
+
+        function selectDuration(btn) {
+            document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const mins = btn.getAttribute('data-mins');
+            document.getElementById('minutes-input').value = mins;
+        }
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js')
+                .then(() => console.log('Service Worker Registered'));
+        }
+        updateTexts();
     </script>
-<script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js')
-            .then(() => console.log('Service Worker Registered'));
-    }
-    updateTexts();
-    function selectDuration(btn) {
-    // 1. 移除所有按鈕嘅選中狀態
-    document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
-    
-    // 2. 將當前撳中嘅按鈕設為選中狀態
-    btn.classList.add('active');
-    
-    // 3. 更新隱藏 input 嘅分鐘數，你原本嘅 recordLocationAndTimer() 完全唔使改！
-    const mins = btn.getAttribute('data-mins');
-    document.getElementById('minutes-input').value = mins;
-}
-</script>
 </body>
 </html>
