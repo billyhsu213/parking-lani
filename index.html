@@ -66,7 +66,6 @@
         .lang-btn:active {
             background: #ced4da;
         }
-        
         h1 {
             color: #d9534f;
             font-size: 24px;
@@ -145,13 +144,14 @@
 </head>
 <body>
 
-  <div class="container">
+    <div class="container">
         <div class="top-bar">
             <button type="button" class="reset-btn" id="reset-btn" onclick="resetAndStopTimer()">重設並停止計時</button>
             <div class="lang-switch" style="margin-bottom: 0;">
                 <button type="button" class="lang-btn" onclick="toggleLanguage()" id="lang-toggle-btn">English</button>
             </div>
         </div>
+
         <h1 id="app-title">🚗 泊車啦你</h1>
         <p id="app-desc">全球 GPS 泊車與計時小幫手</p>
         
@@ -194,10 +194,11 @@
         <div class="input-group">
             <label id="label-advance" style="font-weight: bold; font-size: 14px;">🔔 幾多分鐘前提醒我：</label>
             <select id="advance-select">
+                <option value="0"></option>
                 <option value="5"></option>
                 <option value="10" selected></option>
                 <option value="15"></option>
-                <option value="20"></option>                
+                <option value="20"></option>
                 <option value="-1"></option>
             </select>
         </div>
@@ -236,6 +237,7 @@
                 labelFloor: "🏢 呢度係幾多樓：",
                 floorSaved: (f) => `🏢 樓層：${f}`,
                 labelAdvance: "🔔 幾多分鐘前提醒我：",
+                opt0: "夠鐘正點提醒",
                 opt5: "5 分鐘前 💣",
                 opt10: "10 分鐘前 🧻",
                 opt15: "15 分鐘前 ☕️",
@@ -273,6 +275,7 @@
                 labelFloor: "🏢 Parking Floor:",
                 floorSaved: (f) => `🏢 Floor: ${f}`,
                 labelAdvance: "🔔 Remind me in advance:",
+                opt0: "On time",
                 opt5: "5 mins before 💣",
                 opt10: "10 mins before 🧻",
                 opt15: "15 mins before ☕️",
@@ -345,13 +348,14 @@
                     btn.innerText = t.durLabels[mins];
                 }
             });
-            
+
             const select = document.getElementById('advance-select');
-            select.options[0].text = t.opt5;
-            select.options[1].text = t.opt10;
-            select.options[2].text = t.opt15;
-            select.options[3].text = t.opt20;
-            select.options[4].text = t.optOff;
+            select.options[0].text = t.opt0;
+            select.options[1].text = t.opt5;
+            select.options[2].text = t.opt10;
+            select.options[3].text = t.opt15;
+            select.options[4].text = t.opt20;
+            select.options[5].text = t.optOff;
 
             document.getElementById('btn-submit').innerText = t.btnSubmit;
             document.getElementById('result-success-title').innerText = t.successTitle;
@@ -384,28 +388,34 @@
         }
 
         function resetAndStopTimer() {
-    clearInterval(countdownInterval);
-    clearTimerState();
+            clearInterval(countdownInterval);
+            clearTimerState();
 
-    lastLat = null;
-    lastLon = null;
-    lastFloor = "";
+            lastLat = null;
+            lastLon = null;
+            lastFloor = "";
 
-    document.getElementById('result-box').style.display = 'none';
-    document.getElementById('status-box').innerHTML = "";
-    document.getElementById('floor-text').style.display = 'none';
+            document.getElementById('result-box').style.display = 'none';
+            document.getElementById('status-box').innerHTML = "";
+            document.getElementById('floor-text').style.display = 'none';
 
-    const timerDisplay = document.getElementById('timer-display');
-    timerDisplay.innerText = "";
-    timerDisplay.style.color = "#d9534f";
+            const timerDisplay = document.getElementById('timer-display');
+            timerDisplay.innerText = "";
+            timerDisplay.style.color = "#d9534f";
 
-    document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('floor-input').value = "";
+            document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('floor-input').value = "";
 
-    if (typeof Android !== "undefined" && typeof Android.cancelTimer === "function") {
-        Android.cancelTimer();
-    }
-}
+            document.querySelectorAll('.dur-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-mins') === '60');
+            });
+            document.getElementById('minutes-input').value = "60";
+
+            if (typeof Android !== "undefined" && typeof Android.cancelTimer === "function") {
+                Android.cancelTimer();
+            }
+        }
+
         function startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay) {
             const t = translations[currentLang];
             let advanceSeconds = advanceMinutes * 60;
