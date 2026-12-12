@@ -383,6 +383,29 @@
             localStorage.removeItem(STORAGE_KEY);
         }
 
+        function resetAndStopTimer() {
+    clearInterval(countdownInterval);
+    clearTimerState();
+
+    lastLat = null;
+    lastLon = null;
+    lastFloor = "";
+
+    document.getElementById('result-box').style.display = 'none';
+    document.getElementById('status-box').innerHTML = "";
+    document.getElementById('floor-text').style.display = 'none';
+
+    const timerDisplay = document.getElementById('timer-display');
+    timerDisplay.innerText = "";
+    timerDisplay.style.color = "#d9534f";
+
+    document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('floor-input').value = "";
+
+    if (typeof Android !== "undefined" && typeof Android.cancelTimer === "function") {
+        Android.cancelTimer();
+    }
+}
         function startCountdownLoop(totalSeconds, advanceMinutes, timerDisplay) {
             const t = translations[currentLang];
             let advanceSeconds = advanceMinutes * 60;
