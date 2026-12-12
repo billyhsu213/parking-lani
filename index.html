@@ -251,6 +251,7 @@
                 advanceNotice: (m) => `⏰ 還有 ${m} 分鐘就夠鐘！`,
                 timerPrefix: "剩餘時間：",
                 notifTitle: "Parking Lani 提醒",
+                resetBtn: "重設並停止計時",
                 timeUnit: (m, s) => `${m} 分 ${s < 10 ? '0' : ''}${s} 秒`
             },
             en: {
@@ -287,6 +288,7 @@
                 advanceNotice: (m) => `⏰ ${m} minutes left!`,
                 timerPrefix: "Time remaining: ",
                 notifTitle: "Parking Lani Alert",
+                resetBtn: "Reset and Stop",
                 timeUnit: (m, s) => `${m} min ${s < 10 ? '0' : ''}${s} sec`
             }
         };
@@ -335,6 +337,7 @@
             document.getElementById('label-minutes').innerText = t.labelMinutes;
             document.getElementById('label-floor').innerText = t.labelFloor;
             document.getElementById('label-advance').innerText = t.labelAdvance;
+            document.getElementById('reset-btn').innerText = t.resetBtn;
 
             document.querySelectorAll('.dur-btn').forEach(btn => {
                 const mins = btn.getAttribute('data-mins');
